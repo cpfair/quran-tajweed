@@ -407,14 +407,16 @@ def label_ayah(params):
 if __name__ == "__main__":
     # Load rules from incredibly high-tech datastore.
     rule_trees = {}
-    rule_start_files = glob.glob("output/rule_trees/*.start.json")
+    rule_trees_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rule_trees")
+    rule_start_files = glob.glob(os.path.join(rule_trees_dir, "*.start.json"))
     for start_file in rule_start_files:
         rule_name = os.path.basename(start_file).partition(".")[0]
         end_file = start_file.replace(".start.", ".end.")
-        rule_trees[rule_name] = {
-            "start": json2tree(json.load(open(start_file))),
-            "end": json2tree(json.load(open(end_file))),
-        }
+        with open(start_file) as sf, open(end_file) as ef:
+            rule_trees[rule_name] = {
+                "start": json2tree(json.load(sf)),
+                "end": json2tree(json.load(ef)),
+            }
 
     # Read in text to classify
     tasks = []
